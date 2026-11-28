@@ -200,6 +200,15 @@ def plot_geohash(
     return fig, ax
 
 
+def _reject_bare_geohash_string(geohashes: object, name: str, singular: str) -> None:
+    """Raise ``TypeError`` if a single geohash string is passed as a collection."""
+    if isinstance(geohashes, str):
+        raise TypeError(
+            f"{name} expects a collection of geohashes, not a single string; "
+            f"wrap it in a list (e.g. [geohash]) or use {singular}"
+        )
+
+
 def plot_geohashes(
     geohashes: List[str],
     ax: Optional[MatplotlibAxis] = None,
@@ -226,6 +235,8 @@ def plot_geohashes(
         Tuple: (fig, ax) - The matplotlib figure and axis objects
 
     Raises:
+        TypeError: If ``geohashes`` is a bare string; wrap a single geohash in a
+            list or use :func:`plot_geohash`.
         ValueError: If ``geohashes`` is empty, or if ``colors`` is an empty list.
 
     Examples:
@@ -233,6 +244,8 @@ def plot_geohashes(
         >>> from pygeohash.viz import plot_geohashes
         >>> fig, ax = plot_geohashes(["9q8yyk", "9q8yym", "9q8yyj"])
     """
+    _reject_bare_geohash_string(geohashes, "plot_geohashes", "plot_geohash")
+
     if not geohashes:
         raise ValueError("plot_geohashes requires at least one geohash")
 
@@ -393,9 +406,13 @@ def add_geohashes(
     """Add multiple geohashes to the map.
 
     Raises:
+        TypeError: If ``geohashes`` is a bare string; wrap a single geohash in a
+            list or use ``add_geohash``.
         ValueError: If ``geohashes`` is non-empty and ``colors`` or ``fill_colors``
             is an empty list.
     """
+    _reject_bare_geohash_string(geohashes, "add_geohashes", "add_geohash")
+
     n_geohashes = len(geohashes)
 
     if n_geohashes:
