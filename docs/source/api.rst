@@ -59,6 +59,8 @@ Bounding Box Operations
 .. autofunction:: pygeohash.geohashes_in_box
 
 .. autofunction:: pygeohash.geohashes_in_radius
+.. autofunction:: pygeohash.compact_geohashes
+.. autofunction:: pygeohash.expand_geohashes
 
 Statistical Functions
 ---------------------

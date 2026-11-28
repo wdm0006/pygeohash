@@ -35,6 +35,7 @@ if TYPE_CHECKING:
         is_point_in_box,
         is_point_in_geohash,
     )
+    from pygeohash.compaction import compact_geohashes, expand_geohashes
     from pygeohash.distances import geohash_approximate_distance, geohash_haversine_distance
     from pygeohash.neighbor import get_adjacent, get_neighbors
     from pygeohash.stats import eastern, mean, northern, southern, std, variance, western
@@ -113,6 +114,8 @@ __all__ = [
     "do_boxes_intersect",
     "geohashes_in_box",
     "geohashes_in_radius",
+    "compact_geohashes",
+    "expand_geohashes",
     # Statistical operations
     "mean",
     "northern",
@@ -167,6 +170,7 @@ _LAZY_IMPORTS: Dict[str, str] = {
                 "is_point_in_geohash",
             ),
         ),
+        ("pygeohash.compaction", ("compact_geohashes", "expand_geohashes")),
         ("pygeohash.distances", ("geohash_approximate_distance", "geohash_haversine_distance")),
         (
             "pygeohash.interop",
