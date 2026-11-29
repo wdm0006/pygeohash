@@ -11,7 +11,7 @@ import math
 import statistics
 from typing import Callable, Final, Sequence, TypeVar
 
-from pygeohash.distances import geohash_haversine_distance
+from pygeohash.distances import _haversine_meters
 from pygeohash.geohash import decode, encode
 from pygeohash.geohash_types import LatLong
 from pygeohash.types import GeohashCollection, GeohashPrecision
@@ -75,6 +75,13 @@ def _circular_mean_longitude(longitudes: Sequence[float]) -> float:
         return statistics.mean(longitudes)
 
     return math.degrees(math.atan2(mean_sin, mean_cos))
+
+
+def _centroid(coordinates: Sequence[LatLong]) -> tuple[float, float]:
+    """Return the unquantized (latitude, longitude) centroid of decoded coordinates."""
+    mean_lat = statistics.mean(c.latitude for c in coordinates)
+    mean_lon = _circular_mean_longitude([c.longitude for c in coordinates])
+    return mean_lat, mean_lon
 
 
 def __latitude(coordinate: LatLong) -> float:
@@ -260,8 +267,7 @@ def mean(geohashes: GeohashCollection, precision: GeohashPrecision = 12) -> str:
 
     coordinates = [decode(x) for x in geohashes]
     logger.debug("Decoded %d coordinates for mean calculation", len(coordinates))
-    mean_lat = statistics.mean(c.latitude for c in coordinates)
-    mean_lon = _circular_mean_longitude([c.longitude for c in coordinates])
+    mean_lat, mean_lon = _centroid(coordinates)
 
     result = encode(mean_lat, mean_lon, precision)
     logger.debug("Mean position calculated: %s (lat=%f, lon=%f)", result, mean_lat, mean_lon)
@@ -271,8 +277,9 @@ def mean(geohashes: GeohashCollection, precision: GeohashPrecision = 12) -> str:
 def variance(geohashes: GeohashCollection) -> float:
     """Calculate the variance of a collection of geohashes.
 
-    This function calculates the mean of squared distances from the mean position
-    to each geohash in the collection.
+    This function calculates the mean of squared distances from the centroid
+    (the same position :func:`mean` encodes, before it is rounded to a geohash cell)
+    to each geohash cell center in the collection.
 
     Args:
         geohashes (GeohashCollection): Collection of geohash strings. A single geohash
@@ -296,8 +303,11 @@ def variance(geohashes: GeohashCollection) -> float:
         logger.warning("Empty geohash collection provided")
         return 0.0
 
-    mean_geohash = mean(geohashes)
-    squared_distances = [(geohash_haversine_distance(gh, mean_geohash)) ** 2 for gh in geohashes]
+    coordinates = [decode(gh) for gh in geohashes]
+    centroid_lat, centroid_lon = _centroid(coordinates)
+    squared_distances = [
+        _haversine_meters(c.latitude, c.longitude, centroid_lat, centroid_lon) ** 2 for c in coordinates
+    ]
     result = statistics.mean(squared_distances)
 
     logger.debug("Calculated variance: %f square meters", result)
@@ -308,7 +318,7 @@ def std(geohashes: GeohashCollection) -> float:
     """Calculate the standard deviation of a collection of geohashes.
 
     This function calculates the square root of the variance, which represents
-    the average distance from the mean position to each geohash in the collection.
+    the typical distance from the centroid to each geohash in the collection.
 
     Args:
         geohashes (GeohashCollection): Collection of geohash strings. A single geohash
