@@ -104,6 +104,23 @@ def geohash_approximate_distance(geohash_1: str, geohash_2: str, check_validity:
     return result
 
 
+def _haversine_meters(lat_1: float, lon_1: float, lat_2: float, lon_2: float) -> float:
+    """Great-circle distance in meters between two coordinates given in degrees."""
+    phi_1: float = math.radians(lat_1)
+    phi_2: float = math.radians(lat_2)
+
+    delta_phi: float = math.radians(lat_2 - lat_1)
+    delta_lambda: float = math.radians(lon_2 - lon_1)
+
+    a: float = math.sin(delta_phi / 2.0) * math.sin(delta_phi / 2.0) + math.cos(phi_1) * math.cos(phi_2) * math.sin(
+        delta_lambda / 2
+    ) * math.sin(delta_lambda / 2)
+    a = min(1.0, max(0.0, a))
+    c: float = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+    return _EARTH_RADIUS * c
+
+
 def geohash_haversine_distance(geohash_1: str, geohash_2: str) -> float:
     """Calculate the haversine great-circle distance between two geohashes.
 
@@ -141,18 +158,6 @@ def geohash_haversine_distance(geohash_1: str, geohash_2: str) -> float:
         location_2.longitude_error,
     )
 
-    phi_1: float = math.radians(lat_1)
-    phi_2: float = math.radians(lat_2)
-
-    delta_phi: float = math.radians(lat_2 - lat_1)
-    delta_lambda: float = math.radians(lon_2 - lon_1)
-
-    a: float = math.sin(delta_phi / 2.0) * math.sin(delta_phi / 2.0) + math.cos(phi_1) * math.cos(phi_2) * math.sin(
-        delta_lambda / 2
-    ) * math.sin(delta_lambda / 2)
-    a = min(1.0, max(0.0, a))
-    c: float = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-
-    result = _EARTH_RADIUS * c
+    result = _haversine_meters(lat_1, lon_1, lat_2, lon_2)
     logger.debug("Calculated haversine distance: %f meters", result)
     return result

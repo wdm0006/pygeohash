@@ -157,8 +157,8 @@ def test_single_element_collection_is_accepted():
     assert pgh.eastern(["u4pruyd"]) == "u4pruyd"
     assert pgh.western(["u4pruyd"]) == "u4pruyd"
     assert pgh.mean(["u4pruyd"], 7) == "u4pruyd"
-    assert pgh.variance(["u4pruyd"]) == pytest.approx(0.0, abs=1e-3)
-    assert pgh.std(["u4pruyd"]) == pytest.approx(0.0, abs=1e-1)
+    assert pgh.variance(["u4pruyd"]) == pytest.approx(0.0, abs=1e-9)
+    assert pgh.std(["u4pruyd"]) == pytest.approx(0.0, abs=1e-9)
 
 
 @pytest.mark.parametrize("function", COLLECTION_FUNCTIONS, ids=lambda function: function.__name__)
@@ -242,8 +242,8 @@ def test_bare_geohash_string_error_names_both_the_problem_and_the_fix():
 
 def test_variance_and_std_precision_on_known_cluster():
     """Spread statistics match their known values with a tighter band than the doctest round."""
-    assert pgh.variance(CLUSTER) == pytest.approx(6665.510679876878, rel=1e-9)
-    assert pgh.std(CLUSTER) == pytest.approx(81.64257884141631, rel=1e-9)
+    assert pgh.variance(CLUSTER) == pytest.approx(6665.5106580120455, rel=1e-9)
+    assert pgh.std(CLUSTER) == pytest.approx(81.6425787075105, rel=1e-9)
     # std is exactly the square root of the variance over the same collection.
     assert pgh.std(CLUSTER) == pytest.approx(math.sqrt(pgh.variance(CLUSTER)), rel=1e-12)
 
@@ -294,3 +294,61 @@ def test_directional_extremes_break_longitude_ties_by_input_order():
     assert pgh.eastern([second, first]) == second
     assert pgh.western([first, second]) == first
     assert pgh.western([second, first]) == second
+
+
+def _unit_vector(latitude, longitude):
+    phi, lam = math.radians(latitude), math.radians(longitude)
+    return (math.cos(phi) * math.cos(lam), math.cos(phi) * math.sin(lam), math.sin(phi))
+
+
+def _oracle_variance(geohashes):
+    """Mean squared chord-derived distance to the unquantized centroid of decoded centers."""
+    points = [pgh.decode(g) for g in geohashes]
+    lat = sum(p.latitude for p in points) / len(points)
+    sin_sum = sum(math.sin(math.radians(p.longitude)) for p in points)
+    cos_sum = sum(math.cos(math.radians(p.longitude)) for p in points)
+    lon = math.degrees(math.atan2(sin_sum, cos_sum))
+    centroid = _unit_vector(lat, lon)
+    total = 0.0
+    for p in points:
+        chord = math.dist(_unit_vector(p.latitude, p.longitude), centroid)
+        total += (2 * math.asin(chord / 2) * 6_371_000) ** 2
+    return total / len(points)
+
+
+@pytest.mark.parametrize("copies", [1, 3])
+@pytest.mark.parametrize("geohash", ["u", "u4", "u4pruyd", "u4pruydqqvj8", "U4PRUYD", "7zzzzzzzzzzz", "00000000"])
+def test_identical_cells_have_zero_spread(geohash, copies):
+    """Repeated identical cells have no spread: the centroid is not re-quantized to a cell."""
+    assert pgh.variance([geohash] * copies) == pytest.approx(0.0, abs=1e-9)
+    assert pgh.std([geohash] * copies) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_mixed_case_equivalent_hashes_have_zero_spread():
+    assert pgh.variance(["u4pruyd", "U4PRUYD", "u4PrUyD"]) == pytest.approx(0.0, abs=1e-9)
+
+
+def _centimeter_cluster():
+    base = "u4pruydqqvj8"
+    east = pgh.get_adjacent(base, "right")
+    north = pgh.get_adjacent(base, "top")
+    return [base, east, pgh.get_adjacent(east, "top"), north, north]
+
+
+def test_centimeter_cluster_matches_independent_oracle():
+    """A nonzero cluster guards against a singleton-only special case or an always-zero result."""
+    cluster = _centimeter_cluster()
+    expected = _oracle_variance(cluster)
+
+    assert 1e-4 < expected < 1e-2  # centimeter scale: a few cm of spread, in m^2
+    assert pgh.variance(cluster) == pytest.approx(expected, rel=1e-3)
+    assert pgh.std(cluster) == pytest.approx(math.sqrt(expected), rel=1e-3)
+
+
+@pytest.mark.parametrize(
+    "geohashes",
+    [CLUSTER, [WEST_OF_LINE, EAST_OF_LINE], ["u4pruyd", "ezs42", "9q8yyk"]],
+    ids=["ordinary", "antimeridian", "wide"],
+)
+def test_variance_matches_independent_oracle(geohashes):
+    assert pgh.variance(geohashes) == pytest.approx(_oracle_variance(geohashes), rel=1e-9)
