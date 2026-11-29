@@ -1162,7 +1162,11 @@ must be wrapped in a collection, for example <code class="docutils literal notra
 <dd class="field-odd"><p>Tuple</p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">geohashes</span></code> is empty, or if <code class="docutils literal notranslate"><span class="pre">colors</span></code> is an empty list.</p>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If <code class="docutils literal notranslate"><span class="pre">geohashes</span></code> is a bare string; wrap a single geohash in a
+    list or use <a class="reference internal" href="#pygeohash.plot_geohash" title="pygeohash.plot_geohash"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_geohash()</span></code></a>.</p></li>
+<li><p><strong>ValueError</strong> – If <code class="docutils literal notranslate"><span class="pre">geohashes</span></code> is empty, or if <code class="docutils literal notranslate"><span class="pre">colors</span></code> is an empty list.</p></li>
+</ul>
 </dd>
 </dl>
 <p class="rubric">Examples</p>
