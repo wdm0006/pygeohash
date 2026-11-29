@@ -532,3 +532,62 @@ def test_add_geohash_grid_derives_the_viewport_from_the_protocol_location():
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@pytest.mark.parametrize("geohash", ["u4pruyd", ""])
+def test_plot_geohashes_rejects_bare_string_without_dependencies(monkeypatch, geohash):
+    """A bare string raises TypeError before any dependency check or figure construction."""
+
+    def _fail():
+        raise AssertionError("dependency check reached")
+
+    monkeypatch.setattr(viz, "_check_viz_dependencies", _fail)
+
+    with pytest.raises(TypeError, match="wrap it in a list"):
+        viz.plot_geohashes(geohash)
+
+
+@pytest.mark.parametrize("geohash", ["u4pruyd", ""])
+def test_add_geohashes_rejects_bare_string_and_leaves_map_unchanged(geohash):
+    """A bare string raises TypeError and adds no children to the map."""
+    pytest.importorskip("folium")
+    from pygeohash.viz import folium_map
+
+    geohash_map = folium_map(center=(0.0, 0.0), zoom_start=3)
+    before = list(geohash_map._children)
+
+    with pytest.raises(TypeError, match="wrap it in a list"):
+        geohash_map.add_geohashes(geohash)
+
+    assert list(geohash_map._children) == before
+
+
+def test_plot_geohashes_single_item_list_draws_one_matching_rectangle():
+    """A one-element list draws exactly one rectangle matching the cell bounds."""
+    matplotlib = pytest.importorskip("matplotlib")
+    import pygeohash as pgh
+
+    fig, ax = viz.plot_geohashes(["u4pruyd"])
+    try:
+        rects = [c for c in ax.get_children() if isinstance(c, matplotlib.patches.Rectangle) and c.get_label()]
+        assert len(rects) == 1
+        box = pgh.get_bounding_box("u4pruyd")
+        rect = rects[0]
+        assert rect.get_x() == pytest.approx(box.min_lon)
+        assert rect.get_y() == pytest.approx(box.min_lat)
+        assert rect.get_width() == pytest.approx(box.max_lon - box.min_lon)
+        assert rect.get_height() == pytest.approx(box.max_lat - box.min_lat)
+    finally:
+        matplotlib.pyplot.close(fig)
+
+
+def test_add_geohashes_single_item_list_adds_one_matching_rectangle():
+    """A one-element list adds exactly one Folium rectangle matching the cell bounds."""
+    folium = pytest.importorskip("folium")
+    import pygeohash as pgh
+
+    geohash_map = viz.folium_map(center=(0.0, 0.0), zoom_start=3).add_geohashes(["u4pruyd"])
+    rects = [c for c in geohash_map._children.values() if isinstance(c, folium.Rectangle)]
+    box = pgh.get_bounding_box("u4pruyd")
+    assert len(rects) == 1
+    assert rects[0].locations == [[box.min_lat, box.min_lon], [box.max_lat, box.max_lon]]
