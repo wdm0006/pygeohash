@@ -1048,8 +1048,9 @@ must be wrapped in a collection, for example <code class="docutils literal notra
 <dt class="sig sig-object py" id="pygeohash.variance">
 <span class="sig-prename descclassname"><span class="pre">pygeohash.</span></span><span class="sig-name descname"><span class="pre">variance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geohashes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Collection</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="_modules/pygeohash/stats.html#variance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygeohash.variance" title="Link to this definition">¶</a></dt>
 <dd><p>Calculate the variance of a collection of geohashes.</p>
-<p>This function calculates the mean of squared distances from the mean position
-to each geohash in the collection.</p>
+<p>This function calculates the mean of squared distances from the centroid
+(the same position <a class="reference internal" href="#pygeohash.mean" title="pygeohash.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean()</span></code></a> encodes, before it is rounded to a geohash cell)
+to each geohash cell center in the collection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>geohashes</strong> (<em>GeohashCollection</em>) – Collection of geohash strings. A single geohash
@@ -1077,7 +1078,7 @@ must be wrapped in a collection, for example <code class="docutils literal notra
 <span class="sig-prename descclassname"><span class="pre">pygeohash.</span></span><span class="sig-name descname"><span class="pre">std</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geohashes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Collection</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="_modules/pygeohash/stats.html#std"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygeohash.std" title="Link to this definition">¶</a></dt>
 <dd><p>Calculate the standard deviation of a collection of geohashes.</p>
 <p>This function calculates the square root of the variance, which represents
-the average distance from the mean position to each geohash in the collection.</p>
+the typical distance from the centroid to each geohash in the collection.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>geohashes</strong> (<em>GeohashCollection</em>) – Collection of geohash strings. A single geohash

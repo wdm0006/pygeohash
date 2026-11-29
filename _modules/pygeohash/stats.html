@@ -187,7 +187,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Final</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">TypeVar</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.distances</span><span class="w"> </span><span class="kn">import</span> <span class="n">geohash_haversine_distance</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.distances</span><span class="w"> </span><span class="kn">import</span> <span class="n">_haversine_meters</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.geohash</span><span class="w"> </span><span class="kn">import</span> <span class="n">decode</span><span class="p">,</span> <span class="n">encode</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.geohash_types</span><span class="w"> </span><span class="kn">import</span> <span class="n">LatLong</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">GeohashCollection</span><span class="p">,</span> <span class="n">GeohashPrecision</span>
@@ -251,6 +251,13 @@
         <span class="k">return</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">longitudes</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">math</span><span class="o">.</span><span class="n">degrees</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">atan2</span><span class="p">(</span><span class="n">mean_sin</span><span class="p">,</span> <span class="n">mean_cos</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_centroid</span><span class="p">(</span><span class="n">coordinates</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">LatLong</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Return the unquantized (latitude, longitude) centroid of decoded coordinates."""</span>
+    <span class="n">mean_lat</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">latitude</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">)</span>
+    <span class="n">mean_lon</span> <span class="o">=</span> <span class="n">_circular_mean_longitude</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="n">longitude</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">mean_lat</span><span class="p">,</span> <span class="n">mean_lon</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">__latitude</span><span class="p">(</span><span class="n">coordinate</span><span class="p">:</span> <span class="n">LatLong</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -450,8 +457,7 @@
 
     <span class="n">coordinates</span> <span class="o">=</span> <span class="p">[</span><span class="n">decode</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">geohashes</span><span class="p">]</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Decoded </span><span class="si">%d</span><span class="s2"> coordinates for mean calculation"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">coordinates</span><span class="p">))</span>
-    <span class="n">mean_lat</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">latitude</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">)</span>
-    <span class="n">mean_lon</span> <span class="o">=</span> <span class="n">_circular_mean_longitude</span><span class="p">([</span><span class="n">c</span><span class="o">.</span><span class="n">longitude</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coordinates</span><span class="p">])</span>
+    <span class="n">mean_lat</span><span class="p">,</span> <span class="n">mean_lon</span> <span class="o">=</span> <span class="n">_centroid</span><span class="p">(</span><span class="n">coordinates</span><span class="p">)</span>
 
     <span class="n">result</span> <span class="o">=</span> <span class="n">encode</span><span class="p">(</span><span class="n">mean_lat</span><span class="p">,</span> <span class="n">mean_lon</span><span class="p">,</span> <span class="n">precision</span><span class="p">)</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Mean position calculated: </span><span class="si">%s</span><span class="s2"> (lat=</span><span class="si">%f</span><span class="s2">, lon=</span><span class="si">%f</span><span class="s2">)"</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">mean_lat</span><span class="p">,</span> <span class="n">mean_lon</span><span class="p">)</span>
@@ -464,8 +470,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">variance</span><span class="p">(</span><span class="n">geohashes</span><span class="p">:</span> <span class="n">GeohashCollection</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Calculate the variance of a collection of geohashes.</span>
 
-<span class="sd">    This function calculates the mean of squared distances from the mean position</span>
-<span class="sd">    to each geohash in the collection.</span>
+<span class="sd">    This function calculates the mean of squared distances from the centroid</span>
+<span class="sd">    (the same position :func:`mean` encodes, before it is rounded to a geohash cell)</span>
+<span class="sd">    to each geohash cell center in the collection.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        geohashes (GeohashCollection): Collection of geohash strings. A single geohash</span>
@@ -489,8 +496,11 @@
         <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Empty geohash collection provided"</span><span class="p">)</span>
         <span class="k">return</span> <span class="mf">0.0</span>
 
-    <span class="n">mean_geohash</span> <span class="o">=</span> <span class="n">mean</span><span class="p">(</span><span class="n">geohashes</span><span class="p">)</span>
-    <span class="n">squared_distances</span> <span class="o">=</span> <span class="p">[(</span><span class="n">geohash_haversine_distance</span><span class="p">(</span><span class="n">gh</span><span class="p">,</span> <span class="n">mean_geohash</span><span class="p">))</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">gh</span> <span class="ow">in</span> <span class="n">geohashes</span><span class="p">]</span>
+    <span class="n">coordinates</span> <span class="o">=</span> <span class="p">[</span><span class="n">decode</span><span class="p">(</span><span class="n">gh</span><span class="p">)</span> <span class="k">for</span> <span class="n">gh</span> <span class="ow">in</span> <span class="n">geohashes</span><span class="p">]</span>
+    <span class="n">centroid_lat</span><span class="p">,</span> <span class="n">centroid_lon</span> <span class="o">=</span> <span class="n">_centroid</span><span class="p">(</span><span class="n">coordinates</span><span class="p">)</span>
+    <span class="n">squared_distances</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">_haversine_meters</span><span class="p">(</span><span class="n">c</span><span class="o">.</span><span class="n">latitude</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">longitude</span><span class="p">,</span> <span class="n">centroid_lat</span><span class="p">,</span> <span class="n">centroid_lon</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">coordinates</span>
+    <span class="p">]</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">statistics</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">squared_distances</span><span class="p">)</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Calculated variance: </span><span class="si">%f</span><span class="s2"> square meters"</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
@@ -504,7 +514,7 @@
 <span class="w">    </span><span class="sd">"""Calculate the standard deviation of a collection of geohashes.</span>
 
 <span class="sd">    This function calculates the square root of the variance, which represents</span>
-<span class="sd">    the average distance from the mean position to each geohash in the collection.</span>
+<span class="sd">    the typical distance from the centroid to each geohash in the collection.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        geohashes (GeohashCollection): Collection of geohash strings. A single geohash</span>
