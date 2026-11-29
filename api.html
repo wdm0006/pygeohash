@@ -25,7 +25,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Benchmarks" href="benchmarks.html" />
-    <link rel="prev" title="Examples" href="examples.html" />
+    <link rel="prev" title="Compact a geohash region" href="compact-geohash-sets.html" />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -899,6 +899,70 @@ large circles at high precision can require very large lists.</p>
 </div>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="pygeohash.compact_geohashes">
+<span class="sig-prename descclassname"><span class="pre">pygeohash.</span></span><span class="sig-name descname"><span class="pre">compact_geohashes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geohashes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Collection</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/pygeohash/compaction.html#compact_geohashes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygeohash.compact_geohashes" title="Link to this definition">¶</a></dt>
+<dd><p>Replace complete groups of 32 sibling cells with their parent.</p>
+<p>Input is lowercased, validated and deduplicated. Cells already covered by
+a shorter cell in the input are dropped, then complete sibling groups are
+merged repeatedly, so 32 x 32 cells at one precision reach the
+grandparent. Cells may have mixed precision. The covered area is unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>geohashes</strong> (<em>Collection</em><em>[</em><em>str</em><em>]</em>) – Geohash cells, 1-12 characters each. A bare
+string is rejected.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Sorted unique cells covering exactly the same area.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List[str]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If <code class="docutils literal notranslate"><span class="pre">geohashes</span></code> is a single string.</p></li>
+<li><p><strong>ValueError</strong> – If any element is not a valid geohash.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pygeohash.expand_geohashes">
+<span class="sig-prename descclassname"><span class="pre">pygeohash.</span></span><span class="sig-name descname"><span class="pre">expand_geohashes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">geohashes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Collection</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_cells</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5000000</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/pygeohash/compaction.html#expand_geohashes"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pygeohash.expand_geohashes" title="Link to this definition">¶</a></dt>
+<dd><p>Expand cells to one uniform precision.</p>
+<p>Cells shorter than <code class="docutils literal notranslate"><span class="pre">precision</span></code> become all of their descendants at
+<code class="docutils literal notranslate"><span class="pre">precision</span></code>; longer cells are replaced by their ancestor at
+<code class="docutils literal notranslate"><span class="pre">precision</span></code>. This inverts <a class="reference internal" href="#pygeohash.compact_geohashes" title="pygeohash.compact_geohashes"><code class="xref py py-func docutils literal notranslate"><span class="pre">compact_geohashes()</span></code></a>: for any set <code class="docutils literal notranslate"><span class="pre">S</span></code> of
+precision-<code class="docutils literal notranslate"><span class="pre">p</span></code> cells, <code class="docutils literal notranslate"><span class="pre">set(expand_geohashes(compact_geohashes(S),</span> <span class="pre">p))</span></code>
+equals <code class="docutils literal notranslate"><span class="pre">set(S)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>geohashes</strong> (<em>Collection</em><em>[</em><em>str</em><em>]</em>) – Geohash cells, 1-12 characters each. A bare
+string is rejected.</p></li>
+<li><p><strong>precision</strong> (<em>int</em>) – Target precision, 1-12.</p></li>
+<li><p><strong>max_cells</strong> (<em>Optional</em><em>[</em><em>int</em><em>]</em>) – Keyword-only upper bound on the number of
+returned cells (default 5,000,000), checked before any expansion.
+Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to disable the limit.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Sorted unique cells, all <code class="docutils literal notranslate"><span class="pre">precision</span></code> characters long.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>List[str]</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If <code class="docutils literal notranslate"><span class="pre">geohashes</span></code> is a single string.</p></li>
+<li><p><strong>ValueError</strong> – If an element, <code class="docutils literal notranslate"><span class="pre">precision</span></code> or <code class="docutils literal notranslate"><span class="pre">max_cells</span></code> is invalid, or
+    the result would exceed <code class="docutils literal notranslate"><span class="pre">max_cells</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="statistical-functions">
 <h1>Statistical Functions<a class="headerlink" href="#statistical-functions" title="Link to this heading">¶</a></h1>
@@ -1483,6 +1547,7 @@ precision are rejected.</p></li>
 <li class="toctree-l1"><a class="reference internal" href="grid_systems.html">Grid systems</a></li>
 <li class="toctree-l1"><a class="reference internal" href="types.html">Type System</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compact-geohash-sets.html">Compact a geohash region</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Core Functions</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#pygeohash.encode"><code class="docutils literal notranslate"><span class="pre">encode()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pygeohash.encode_strictly"><code class="docutils literal notranslate"><span class="pre">encode_strictly()</span></code></a></li>
@@ -1510,6 +1575,8 @@ precision are rejected.</p></li>
 <li class="toctree-l2"><a class="reference internal" href="#pygeohash.do_boxes_intersect"><code class="docutils literal notranslate"><span class="pre">do_boxes_intersect()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pygeohash.geohashes_in_box"><code class="docutils literal notranslate"><span class="pre">geohashes_in_box()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#pygeohash.geohashes_in_radius"><code class="docutils literal notranslate"><span class="pre">geohashes_in_radius()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pygeohash.compact_geohashes"><code class="docutils literal notranslate"><span class="pre">compact_geohashes()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pygeohash.expand_geohashes"><code class="docutils literal notranslate"><span class="pre">expand_geohashes()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="#statistical-functions">Statistical Functions</a><ul>

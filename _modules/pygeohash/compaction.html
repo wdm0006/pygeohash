@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z43R9PWW0B"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-Z43R9PWW0B');
+    </script>
+    
+    <title>pygeohash.compaction &#8212; pygeohash 3.6.0 documentation</title>
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=30d13653" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/wabi.css?v=9adde7c3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=a8d29c75" />
+    <script src="../../_static/documentation_options.js?v=5349f462"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+
+
+
+<meta name="description" content="pygeohash.compaction - pygeohash documentation">
+
+
+
+
+
+
+
+
+
+<meta property="og:title" content="pygeohash.compaction">
+<meta property="og:description" content="pygeohash.compaction - pygeohash documentation">
+<meta property="og:type" content="website">
+
+<meta property="og:url" content="https://wdm0006.github.io/pygeohash/_modules/pygeohash/compaction.html">
+
+
+<meta property="og:site_name" content="pygeohash">
+
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pygeohash.compaction">
+<meta name="twitter:description" content="pygeohash.compaction - pygeohash documentation">
+
+<meta name="twitter:site" content="@willmcginniser">
+
+
+
+
+
+<link rel="canonical" href="https://wdm0006.github.io/pygeohash/_modules/pygeohash/compaction.html">
+
+
+ 
+
+  </head><body>
+<header class="header">
+  <div class="header__inner">
+    
+    <a href="https://mcginniscommawill.com" class="header__logo">
+      McGinnis, Will
+    </a>
+
+    
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+      </svg>
+    </button>
+
+    
+    <nav class="nav" role="navigation">
+      
+      
+        
+          
+          
+          
+          <a href="https://mcginniscommawill.com/guides/" class="nav__link"
+             target="_blank" rel="noopener noreferrer">
+            Guides
+          </a>
+        
+          
+          
+          
+          <a href="https://mcginniscommawill.com/topics/" class="nav__link"
+             target="_blank" rel="noopener noreferrer">
+            Topics
+          </a>
+        
+          
+          
+          
+          <a href="https://mcginniscommawill.com/posts/" class="nav__link"
+             target="_blank" rel="noopener noreferrer">
+            Blog
+          </a>
+        
+          
+          
+          
+          <a href="https://mcginniscommawill.com/about/" class="nav__link"
+             target="_blank" rel="noopener noreferrer">
+            About
+          </a>
+        
+          
+          
+          
+          <a href="https://mcginniscommawill.com/coffee/" class="nav__link"
+             target="_blank" rel="noopener noreferrer">
+            Free Coffee
+          </a>
+        
+          
+          
+          
+          <a href="https://mcginniscommawill.com/oss/" class="nav__link"
+             target="_blank" rel="noopener noreferrer">
+            OSS
+          </a>
+        
+      
+
+      
+      
+      <a href="../../index.html" class="nav__link nav__link--active">
+        Docs
+      </a>
+      
+    </nav>
+  </div>
+</header>
+
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <div class="breadcrumbs__inner">
+    
+    <a href="https://mcginniscommawill.com">Home</a>
+    <span class="breadcrumbs__separator">/</span>
+    
+    <a href="../../index.html">Docs</a>
+    
+      
+      <span class="breadcrumbs__separator">/</span>
+      <a href="../index.html">Module code</a>
+      
+    
+    
+    <span class="breadcrumbs__separator">/</span>
+    <span>pygeohash.compaction</span>
+    
+  </div>
+</nav>
+
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <h1>Source code for pygeohash.compaction</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Compact and expand sets of geohash cells.</span>
+
+<span class="sd">A full set of 32 sibling cells is equivalent to their parent, so a region</span>
+<span class="sd">covered at one precision can be stored with far fewer keys. Both functions are</span>
+<span class="sd">pure Python and keep the base install dependency-free.</span>
+<span class="sd">"""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">itertools</span><span class="w"> </span><span class="kn">import</span> <span class="n">product</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Collection</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Set</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.bounding_box</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_MAX_CELLS</span><span class="p">,</span> <span class="n">_validate_max_cells</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pygeohash.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">is_valid_geohash</span>
+
+<span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"compact_geohashes"</span><span class="p">,</span> <span class="s2">"expand_geohashes"</span><span class="p">]</span>
+
+<span class="n">_ALPHABET</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"0123456789bcdefghjkmnpqrstuvwxyz"</span>
+<span class="n">_MAX_PRECISION</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">12</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="n">geohashes</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">geohashes</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"geohashes must be a collection of geohash strings, not a single string; wrap it in a list"</span><span class="p">)</span>
+    <span class="n">cells</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">geohash</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">geohashes</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">is_valid_geohash</span><span class="p">(</span><span class="n">geohash</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Invalid geohash </span><span class="si">{</span><span class="n">geohash</span><span class="si">!r}</span><span class="s2"> (at index </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+        <span class="n">cells</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">geohash</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+    <span class="k">return</span> <span class="n">cells</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_drop_covered</span><span class="p">(</span><span class="n">cells</span><span class="p">:</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Remove every cell that has a proper ancestor in ``cells``."""</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">cell</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">cells</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">cell</span><span class="p">[:</span><span class="n">n</span><span class="p">]</span> <span class="ow">in</span> <span class="n">cells</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">)))}</span>
+
+
+<div class="viewcode-block" id="compact_geohashes">
+<a class="viewcode-back" href="../../api.html#pygeohash.compact_geohashes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">compact_geohashes</span><span class="p">(</span><span class="n">geohashes</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Replace complete groups of 32 sibling cells with their parent.</span>
+
+<span class="sd">    Input is lowercased, validated and deduplicated. Cells already covered by</span>
+<span class="sd">    a shorter cell in the input are dropped, then complete sibling groups are</span>
+<span class="sd">    merged repeatedly, so 32 x 32 cells at one precision reach the</span>
+<span class="sd">    grandparent. Cells may have mixed precision. The covered area is unchanged.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        geohashes (Collection[str]): Geohash cells, 1-12 characters each. A bare</span>
+<span class="sd">            string is rejected.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List[str]: Sorted unique cells covering exactly the same area.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: If ``geohashes`` is a single string.</span>
+<span class="sd">        ValueError: If any element is not a valid geohash.</span>
+<span class="sd">    """</span>
+    <span class="n">cells</span> <span class="o">=</span> <span class="n">_drop_covered</span><span class="p">(</span><span class="n">_normalize</span><span class="p">(</span><span class="n">geohashes</span><span class="p">))</span>
+    <span class="n">by_length</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Set</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">:</span>
+        <span class="n">by_length</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">),</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">cell</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">length</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_MAX_PRECISION</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+        <span class="n">level</span> <span class="o">=</span> <span class="n">by_length</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">length</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">level</span><span class="p">:</span>
+            <span class="k">continue</span>
+        <span class="n">counts</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">level</span><span class="p">:</span>
+            <span class="n">parent</span> <span class="o">=</span> <span class="n">cell</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+            <span class="n">counts</span><span class="p">[</span><span class="n">parent</span><span class="p">]</span> <span class="o">=</span> <span class="n">counts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">parent</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="n">merged</span> <span class="o">=</span> <span class="p">{</span><span class="n">parent</span> <span class="k">for</span> <span class="n">parent</span><span class="p">,</span> <span class="n">count</span> <span class="ow">in</span> <span class="n">counts</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">count</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">_ALPHABET</span><span class="p">)}</span>
+        <span class="k">if</span> <span class="n">merged</span><span class="p">:</span>
+            <span class="n">level</span><span class="o">.</span><span class="n">difference_update</span><span class="p">([</span><span class="n">cell</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">level</span> <span class="k">if</span> <span class="n">cell</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="n">merged</span><span class="p">])</span>
+            <span class="n">by_length</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">length</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">merged</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cell</span> <span class="k">for</span> <span class="n">level</span> <span class="ow">in</span> <span class="n">by_length</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">level</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="expand_geohashes">
+<a class="viewcode-back" href="../../api.html#pygeohash.expand_geohashes">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">expand_geohashes</span><span class="p">(</span>
+    <span class="n">geohashes</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">precision</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">max_cells</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="n">DEFAULT_MAX_CELLS</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Expand cells to one uniform precision.</span>
+
+<span class="sd">    Cells shorter than ``precision`` become all of their descendants at</span>
+<span class="sd">    ``precision``; longer cells are replaced by their ancestor at</span>
+<span class="sd">    ``precision``. This inverts :func:`compact_geohashes`: for any set ``S`` of</span>
+<span class="sd">    precision-``p`` cells, ``set(expand_geohashes(compact_geohashes(S), p))``</span>
+<span class="sd">    equals ``set(S)``.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        geohashes (Collection[str]): Geohash cells, 1-12 characters each. A bare</span>
+<span class="sd">            string is rejected.</span>
+<span class="sd">        precision (int): Target precision, 1-12.</span>
+<span class="sd">        max_cells (Optional[int]): Keyword-only upper bound on the number of</span>
+<span class="sd">            returned cells (default 5,000,000), checked before any expansion.</span>
+<span class="sd">            Pass ``None`` to disable the limit.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        List[str]: Sorted unique cells, all ``precision`` characters long.</span>
+
+<span class="sd">    Raises:</span>
+<span class="sd">        TypeError: If ``geohashes`` is a single string.</span>
+<span class="sd">        ValueError: If an element, ``precision`` or ``max_cells`` is invalid, or</span>
+<span class="sd">            the result would exceed ``max_cells``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">precision</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">precision</span><span class="p">,</span> <span class="nb">int</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Precision must be an integer"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">precision</span> <span class="o">&lt;=</span> <span class="n">_MAX_PRECISION</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Precision must be between 1 and </span><span class="si">{</span><span class="n">_MAX_PRECISION</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">_validate_max_cells</span><span class="p">(</span><span class="n">max_cells</span><span class="p">)</span>
+
+    <span class="n">cells</span> <span class="o">=</span> <span class="n">_drop_covered</span><span class="p">({</span><span class="n">cell</span><span class="p">[:</span><span class="n">precision</span><span class="p">]</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">_normalize</span><span class="p">(</span><span class="n">geohashes</span><span class="p">)})</span>
+    <span class="n">total</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">_ALPHABET</span><span class="p">)</span> <span class="o">**</span> <span class="p">(</span><span class="n">precision</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">))</span> <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">max_cells</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">total</span> <span class="o">&gt;</span> <span class="n">max_cells</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Expansion would produce </span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> cells at precision </span><span class="si">{</span><span class="n">precision</span><span class="si">}</span><span class="s2">, which exceeds "</span>
+            <span class="sa">f</span><span class="s2">"max_cells=</span><span class="si">{</span><span class="n">max_cells</span><span class="si">}</span><span class="s2">. Lower the precision or pass max_cells=None to disable the limit."</span>
+        <span class="p">)</span>
+
+    <span class="n">result</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">:</span>
+        <span class="n">suffixes</span> <span class="o">=</span> <span class="n">product</span><span class="p">(</span><span class="n">_ALPHABET</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="n">precision</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">cell</span><span class="p">))</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">cell</span> <span class="o">+</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">suffix</span><span class="p">)</span> <span class="k">for</span> <span class="n">suffix</span> <span class="ow">in</span> <span class="n">suffixes</span><span class="p">)</span>
+    <span class="n">result</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">result</span></div>
+
+</pre></div>
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+
+
+<h3 class="sr-only">Table of Contents</h3>
+
+<p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../concepts.html">Geohash Concepts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../grid_systems.html">Grid systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../types.html">Type System</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../compact-geohash-sets.html">Compact a geohash region</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html">Core Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#data-types">Data Types</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#distance-calculations">Distance Calculations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#geohash-navigation">Geohash Navigation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#bounding-box-operations">Bounding Box Operations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#statistical-functions">Statistical Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#visualization-functions">Visualization Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../api.html#grid-interoperability">Grid Interoperability</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../benchmarks.html">Benchmarks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../blog_posts.html">Blog Posts</a></li>
+</ul>
+
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="../../search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+<footer class="footer">
+  <div class="footer__inner">
+    
+    
+    <div class="footer__links">
+      
+        <a href="https://github.com/wdm0006" class="footer__link" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+      
+        <a href="https://www.linkedin.com/in/wmcginnis/" class="footer__link" target="_blank" rel="noopener noreferrer">
+          LinkedIn
+        </a>
+      
+        <a href="https://x.com/willmcginniser" class="footer__link" target="_blank" rel="noopener noreferrer">
+          Twitter
+        </a>
+      
+    </div>
+    
+
+    
+    <p class="footer__copy">
+      
+        &copy; 2016, Will McGinnis
+      
+    </p>
+  </div>
+</footer>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const toggle = document.querySelector('.nav-toggle');
+    const nav = document.querySelector('.nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function() {
+        nav.classList.toggle('is-open');
+        const isOpen = nav.classList.contains('is-open');
+        toggle.setAttribute('aria-expanded', isOpen);
+      });
+    }
+  });
+</script>
+
+  </body>
+</html>

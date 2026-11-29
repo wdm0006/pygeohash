@@ -86,6 +86,7 @@ Contents
    grid_systems
    types
    examples
+   compact-geohash-sets
    api
    benchmarks
    blog_posts
